@@ -94,23 +94,6 @@ python app.py
 ```
 
 ---
-
-## Run Tests
-
-```bash
-pytest
-```
-
-Expected Output:
-
-```text
-=========================
-9 passed
-=========================
-```
-
----
-
 ## Example Output
 
 ```text
@@ -144,6 +127,24 @@ Model Confidence: 0.80
 ```
 
 ---
+
+## Run Tests
+
+```bash
+pytest
+```
+
+Expected Output:
+
+```text
+=========================
+9 passed
+=========================
+```
+
+---
+
+
 
 ## Engineering Decisions
 
