@@ -1,176 +1,71 @@
 # Behavioral Insight Engine
 
-An explainable behavioral analytics system that discovers patterns, detects anomalies, generates evidence-backed insights, and assigns confidence scores from user behavioral data.
+An explainable analytics system for daily behavior data. It detects trends and anomalies, backs every insight with evidence, scores its confidence, and **declines to produce an insight when there isn't enough data**.
 
-## Features
+## Why this exists
 
-### Pattern Discovery
-- Detects trends in:
-  - Steps
-  - Sleep Hours
-  - Screen Time
-  - Deep Work Hours
-  - Exercise Minutes
+Most "insight" tools output conclusions without showing why. This project makes every claim traceable: each insight lists the numbers behind it, and the system says "not enough evidence" instead of guessing.
 
-### Anomaly Detection
-- Uses **Isolation Forest** to identify unusual behavioral records.
+## What it does
 
-### Insight Generation
-- Generates human-readable explanations for detected anomalies and trends.
+| Capability | Method |
+|---|---|
+| Trend detection | Rolling averages over steps, sleep, screen time, deep work, exercise |
+| Anomaly detection | Isolation Forest over daily records |
+| Explanations | Human-readable reasons derived from feature deviations |
+| Confidence scoring | Heuristic score from effect size and sample size (see Limitations) |
+| Evidence sufficiency | Abstains below a minimum amount of data |
 
-### Confidence Scoring
-- Assigns confidence scores to detected patterns and anomalies.
-
-### Evidence Sufficiency
-- Abstains from generating insights when insufficient data is available.
-
----
-
-## Tech Stack
-
-- Python
-- Pandas
-- NumPy
-- Scikit-Learn
-- PyTest
-
----
-
-## Project Structure
-
-```text
-Behavioral-Insight-Engine/
-│
-├── data/
-│   └── Chronis_TaskA_Synthetic_Behavioral_Data_v2-2.csv
-│
-├── src/
-│   ├── __init__.py
-│   ├── loader.py
-│   ├── preprocess.py
-│   ├── features.py
-│   ├── patterns.py
-│   ├── anomaly.py
-│   ├── evidence.py
-│   ├── confidence.py
-│   └── evidence_sufficiency.py
-│
-├── tests/
-│   ├── test_confidence.py
-│   ├── test_evidence.py
-│   ├── test_patterns.py
-│   └── test_evidence_sufficiency.py
-│
-├── app.py
-├── requirements.txt
-├── README.md
-├── decisions.md
-└── .gitignore
-```
-
----
-
-## Installation
-
-Clone the repository:
+## Quick start
 
 ```bash
-git clone https://github.com/your-username/Behavioral-Insight-Engine.git
+git clone https://github.com/AthulKrishnaAV47/Behavioral-Insight-Engine.git
 cd Behavioral-Insight-Engine
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
-```
-
----
-
-## Run the Project
-
-```bash
-python app.py
-```
-
----
-## Example Output
-
-```text
-============================================================
-PATTERN DISCOVERY
-============================================================
-
-Insight: Deep work improved.
-
-Confidence: 0.95
-
-Evidence:
-Average changed from 3.04 to 3.84
-
-Percent Change: 26.66%
-
-----------------------------------------
-
-============================================================
-ANOMALY DETECTION
-============================================================
-
-Date: 2026-01-20
-
-Reason:
-- reduced sleep (5.5 hours)
-- high screen time (8.5 hours)
-- low exercise (4 min)
-
-Model Confidence: 0.80
-```
-
----
-
-## Run Tests
-
-```bash
+python run.py        
 pytest
 ```
 
-Expected Output:
+## Example output
 
-```text
-=========================
-9 passed
-=========================
+```
+PATTERN DISCOVERY
+Insight: Deep work improved.
+Confidence: 0.95
+Evidence: Average changed from 3.04 to 3.84 (+26.66%)
+
+ANOMALY DETECTION
+Date: 2026-01-20
+Reason: reduced sleep (5.5 h), high screen time (8.5 h), low exercise (4 min)
+Model score: 0.80
 ```
 
----
+## Project structure
 
-
-
-## Engineering Decisions
-
-Detailed design decisions are documented in:
-
-```text
-decisions.md
+```
+src/
+  loader.py                  load data
+  preprocess.py              cleaning
+  features.py                feature engineering
+  patterns.py                trend detection
+  anomaly.py                 Isolation Forest
+  evidence.py                evidence generation
+  confidence.py              confidence scoring
+  evidence_sufficiency.py    abstention logic
+tests/                       pytest suite
+decisions.md                 design decisions and trade-offs
 ```
 
-Topics covered:
+## Limitations (honest version)
 
-- Rolling Averages
-- Trend Detection
-- Isolation Forest
-- Confidence Scoring
-- Evidence Sufficiency
-- System Limitations
+- The dataset is **synthetic**, so findings show the pipeline works, not that the insights hold for real people.
+- Confidence scores are **heuristic, not calibrated probabilities**. An Isolation Forest score is not a probability of being anomalous.
+- Test coverage currently focuses on patterns, evidence, and confidence; the anomaly module and loader need tests.
 
----
+## Roadmap
 
-## Future Improvements
-
-- Real-time behavioral monitoring
-- Interactive dashboard
-- Forecasting future behavioral trends
-- Statistical confidence estimation
-- Explainable AI enhancements
-
----
+- [ ] Evaluate on a real public wearable/sleep dataset
+- [ ] Add a z-score baseline and compare against Isolation Forest
+- [ ] Calibrate confidence (reliability diagram) or rename it to a score
+- [ ] Add tests for `anomaly.py` and `loader.py`
+- [ ] GitHub Actions workflow running pytest on every push
